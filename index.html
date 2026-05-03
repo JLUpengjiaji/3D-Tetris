@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 俄罗斯方块</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+    <div id="start-screen" class="screen active">
+        <h1>3D 俄罗斯方块</h1>
+        <button id="start-button">开始游戏</button>
+        <div class="instructions">
+            <h3>操作说明</h3>
+            <div class="instruction-section">
+                <h4>核心移动控制（直观操作）</h4>
+                <p class="highlight">← → 方向键 : 屏幕上的左右移动</p>
+                <p class="highlight">↑ ↓ 方向键 : 屏幕上的前后移动</p>
+                <p class="note">无论从哪个角度看，方向键都控制屏幕上的相对方向！</p>
+            </div>
+            <div class="instruction-section">
+                <h4>3D旋转控制</h4>
+                <p>Q / E : 绕垂直轴旋转（俯视视角旋转）</p>
+                <p>W / S : 绕水平轴前后翻转</p>
+                <p>A / D : 绕水平轴左右翻转</p>
+            </div>
+            <div class="instruction-section">
+                <h4>游戏控制</h4>
+                <p>空格键 : 快速下落</p>
+                <p>P : 暂停/继续游戏</p>
+            </div>
+            <div class="instruction-section">
+                <h4>视角切换</h4>
+                <p>鼠标左右拖动 : 切换4个固定视角（前/右/后/左）</p>
+                <p>鼠标上下拖动 : 调整观察高度</p>
+                <p>鼠标滚轮 : 缩放视角</p>
+                <p class="note">视角会自动吸附到4个主要方向，确保方向键控制直观！</p>
+            </div>
+            <div class="axis-hint">
+                <p>当前视角: <span id="current-view">前方</span></p>
+                <p>坐标轴: <span class="red">红=X轴</span> <span class="green">绿=Y轴(高度)</span> <span class="blue">蓝=Z轴</span></p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="game-screen" class="screen">
+        <div class="game-info">
+            <div class="info-item">
+                <span class="label">分数</span>
+                <span id="score" class="value">0</span>
+            </div>
+            <div class="info-item">
+                <span class="label">层数</span>
+                <span id="lines" class="value">0</span>
+            </div>
+            <div class="info-item">
+                <span class="label">等级</span>
+                <span id="level" class="value">1</span>
+            </div>
+            <div class="info-item">
+                <span class="label">当前视角</span>
+                <span id="current-view-game" class="value view-text">前方</span>
+            </div>
+        </div>
+        
+        <div id="game-container"></div>
+        
+        <div class="next-piece">
+            <h3>下一个</h3>
+            <div id="next-container"></div>
+        </div>
+        
+        <div id="pause-overlay" class="overlay hidden">
+            <h2>游戏暂停</h2>
+            <button id="resume-button">继续游戏</button>
+        </div>
+    </div>
+    
+    <div id="gameover-screen" class="screen">
+        <h1>游戏结束</h1>
+        <div class="final-score">
+            <p>最终分数: <span id="final-score">0</span></p>
+            <p>消除层数: <span id="final-lines">0</span></p>
+            <p>达到等级: <span id="final-level">1</span></p>
+        </div>
+        <button id="restart-button">重新开始</button>
+    </div>
+    
+    <script src="game.js"></script>
+</body>
+</html>
