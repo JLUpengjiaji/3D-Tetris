@@ -90,6 +90,47 @@ button:active {
     color: #e0e0e0;
 }
 
+.instruction-section {
+    margin: 1rem 0;
+    padding: 0.8rem;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 10px;
+}
+
+.instruction-section h4 {
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+    color: #3498db;
+}
+
+.axis-hint {
+    margin-top: 1rem;
+    padding: 0.8rem;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    text-align: center;
+}
+
+.axis-hint p {
+    font-size: 0.95rem;
+    margin: 0;
+}
+
+.axis-hint .red {
+    color: #ff0000;
+    font-weight: bold;
+}
+
+.axis-hint .green {
+    color: #00ff00;
+    font-weight: bold;
+}
+
+.axis-hint .blue {
+    color: #0088ff;
+    font-weight: bold;
+}
+
 /* 游戏界面样式 */
 #game-screen {
     display: flex;
