@@ -14,15 +14,16 @@
         <div class="instructions">
             <h3>操作说明</h3>
             <div class="instruction-section">
-                <h4>移动控制</h4>
-                <p>← → : 左右移动（X轴方向）</p>
-                <p>↑ ↓ : 前后移动（Z轴方向）</p>
+                <h4>核心移动控制（直观操作）</h4>
+                <p class="highlight">← → 方向键 : 屏幕上的左右移动</p>
+                <p class="highlight">↑ ↓ 方向键 : 屏幕上的前后移动</p>
+                <p class="note">无论从哪个角度看，方向键都控制屏幕上的相对方向！</p>
             </div>
             <div class="instruction-section">
                 <h4>3D旋转控制</h4>
-                <p>Q / E : 绕Y轴旋转（俯视视角旋转）</p>
-                <p>W / S : 绕X轴旋转（前后翻转）</p>
-                <p>A / D : 绕Z轴旋转（左右翻转）</p>
+                <p>Q / E : 绕垂直轴旋转（俯视视角旋转）</p>
+                <p>W / S : 绕水平轴前后翻转</p>
+                <p>A / D : 绕水平轴左右翻转</p>
             </div>
             <div class="instruction-section">
                 <h4>游戏控制</h4>
@@ -30,12 +31,15 @@
                 <p>P : 暂停/继续游戏</p>
             </div>
             <div class="instruction-section">
-                <h4>视角控制</h4>
-                <p>鼠标拖动 : 旋转视角</p>
+                <h4>视角切换</h4>
+                <p>鼠标左右拖动 : 切换4个固定视角（前/右/后/左）</p>
+                <p>鼠标上下拖动 : 调整观察高度</p>
                 <p>鼠标滚轮 : 缩放视角</p>
+                <p class="note">视角会自动吸附到4个主要方向，确保方向键控制直观！</p>
             </div>
             <div class="axis-hint">
-                <p>坐标轴提示: <span class="red">红=X(左右)</span> <span class="green">绿=Y(上下)</span> <span class="blue">蓝=Z(前后)</span></p>
+                <p>当前视角: <span id="current-view">前方</span></p>
+                <p>坐标轴: <span class="red">红=X轴</span> <span class="green">绿=Y轴(高度)</span> <span class="blue">蓝=Z轴</span></p>
             </div>
         </div>
     </div>
@@ -53,6 +57,10 @@
             <div class="info-item">
                 <span class="label">等级</span>
                 <span id="level" class="value">1</span>
+            </div>
+            <div class="info-item">
+                <span class="label">当前视角</span>
+                <span id="current-view-game" class="value view-text">前方</span>
             </div>
         </div>
         

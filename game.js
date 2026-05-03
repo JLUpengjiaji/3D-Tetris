@@ -22,6 +22,38 @@ let cameraAngle = 0;
 let cameraDistance = 15;
 let cameraHeight = 10;
 
+// 相机视角吸附到90度倍数
+// 0° = 相机在Z轴正方向（前方），看向Z轴负方向
+// 90° = 相机在X轴正方向（右方），看向X轴负方向
+// 180° = 相机在Z轴负方向（后方），看向Z轴正方向
+// 270° = 相机在X轴负方向（左方），看向X轴正方向
+let snappedCameraAngle = 0; // 吸附后的角度（0, 90, 180, 270度）
+
+// 视角名称映射
+const VIEW_NAMES = {
+    0: '前方',
+    90: '右方',
+    180: '后方',
+    270: '左方'
+};
+
+// 更新视角显示
+function updateViewDisplay() {
+    const viewName = VIEW_NAMES[snappedCameraAngle] || '前方';
+    
+    // 更新开始界面的视角显示
+    const startViewElement = document.getElementById('current-view');
+    if (startViewElement) {
+        startViewElement.textContent = viewName;
+    }
+    
+    // 更新游戏界面的视角显示
+    const gameViewElement = document.getElementById('current-view-game');
+    if (gameViewElement) {
+        gameViewElement.textContent = viewName;
+    }
+}
+
 // 真正的3D方块形状定义
 // 每个形状是一个3D数组 [y][z][x]，1表示有方块，0表示没有
 // 这些形状是真正的3D几何体，不是2D形状的简单延伸
@@ -131,6 +163,9 @@ function init() {
     initThreeJS();
     initNextPiecePreview();
     setupEventListeners();
+    
+    // 初始化视角显示
+    updateViewDisplay();
 }
 
 // 初始化棋盘
@@ -455,15 +490,17 @@ function setupEventListeners() {
     // 键盘事件
     document.addEventListener('keydown', handleKeyDown);
     
-    // 鼠标控制相机旋转
+    // 鼠标控制相机旋转 - 吸附到90度倍数
     let isMouseDown = false;
     let lastMouseX = 0;
     let lastMouseY = 0;
+    let accumulatedDeltaX = 0;
     
     renderer.domElement.addEventListener('mousedown', (e) => {
         isMouseDown = true;
         lastMouseX = e.clientX;
         lastMouseY = e.clientY;
+        accumulatedDeltaX = 0;
     });
     
     document.addEventListener('mousemove', (e) => {
@@ -471,7 +508,31 @@ function setupEventListeners() {
             const deltaX = e.clientX - lastMouseX;
             const deltaY = e.clientY - lastMouseY;
             
-            cameraAngle += deltaX * 0.005;
+            accumulatedDeltaX += deltaX;
+            
+            // 检测是否应该切换视角（需要拖动一定距离）
+            const snapThreshold = 50; // 拖动50像素切换一个视角
+            
+            if (Math.abs(accumulatedDeltaX) >= snapThreshold) {
+                // 计算应该切换多少个90度
+                const snapSteps = Math.floor(accumulatedDeltaX / snapThreshold);
+                
+                // 更新吸附角度
+                snappedCameraAngle = (snappedCameraAngle - snapSteps * 90 + 360) % 360;
+                
+                // 转换为弧度
+                cameraAngle = snappedCameraAngle * Math.PI / 180;
+                
+                // 重置累积量，保留余数
+                accumulatedDeltaX = accumulatedDeltaX % snapThreshold;
+                
+                updateCameraPosition();
+                
+                // 更新视角显示
+                updateViewDisplay();
+            }
+            
+            // 高度调整
             cameraHeight = Math.max(5, Math.min(20, cameraHeight - deltaY * 0.05));
             
             updateCameraPosition();
@@ -493,6 +554,55 @@ function setupEventListeners() {
     });
 }
 
+// 根据当前相机视角计算方向键对应的实际移动方向
+// 返回 {dx, dz}，其中 dx 是X轴移动量，dz 是Z轴移动量
+function getMovementDirection(key) {
+    // 视角说明：
+    // 0° = 相机在Z轴正方向（前方），看向Z轴负方向
+    // 90° = 相机在X轴正方向（右方），看向X轴负方向
+    // 180° = 相机在Z轴负方向（后方），看向Z轴正方向
+    // 270° = 相机在X轴负方向（左方），看向X轴正方向
+    
+    // 方向说明：
+    // 左/右箭头 = 屏幕上的左右方向
+    // 上/下箭头 = 屏幕上的前后方向（上=远离玩家，下=靠近玩家）
+    
+    switch(snappedCameraAngle) {
+        case 0: // 默认视角：从Z轴正方向看
+            if (key === 'ArrowLeft') return {dx: -1, dz: 0};   // 左 → X-
+            if (key === 'ArrowRight') return {dx: 1, dz: 0};   // 右 → X+
+            if (key === 'ArrowUp') return {dx: 0, dz: -1};     // 上（远离）→ Z-
+            if (key === 'ArrowDown') return {dx: 0, dz: 1};    // 下（靠近）→ Z+
+            break;
+            
+        case 90: // 从X轴正方向看（从右边看）
+            // 此时屏幕上的左右对应Z轴方向
+            // 屏幕上的前后对应X轴方向
+            if (key === 'ArrowLeft') return {dx: 0, dz: 1};    // 左 → Z+
+            if (key === 'ArrowRight') return {dx: 0, dz: -1};  // 右 → Z-
+            if (key === 'ArrowUp') return {dx: -1, dz: 0};     // 上（远离）→ X-
+            if (key === 'ArrowDown') return {dx: 1, dz: 0};    // 下（靠近）→ X+
+            break;
+            
+        case 180: // 从Z轴负方向看（从后面看）
+            // 左右方向反转
+            if (key === 'ArrowLeft') return {dx: 1, dz: 0};    // 左 → X+（反转）
+            if (key === 'ArrowRight') return {dx: -1, dz: 0};  // 右 → X-（反转）
+            if (key === 'ArrowUp') return {dx: 0, dz: 1};      // 上（远离）→ Z+
+            if (key === 'ArrowDown') return {dx: 0, dz: -1};   // 下（靠近）→ Z-
+            break;
+            
+        case 270: // 从X轴负方向看（从左边看）
+            if (key === 'ArrowLeft') return {dx: 0, dz: -1};   // 左 → Z-
+            if (key === 'ArrowRight') return {dx: 0, dz: 1};   // 右 → Z+
+            if (key === 'ArrowUp') return {dx: 1, dz: 0};      // 上（远离）→ X+
+            if (key === 'ArrowDown') return {dx: -1, dz: 0};   // 下（靠近）→ X-
+            break;
+    }
+    
+    return {dx: 0, dz: 0};
+}
+
 // 处理键盘事件 - 符合玩家直觉的键位设计
 function handleKeyDown(e) {
     if (!isGameRunning || isPaused) {
@@ -502,24 +612,18 @@ function handleKeyDown(e) {
         return;
     }
     
+    // 方向键移动 - 基于当前相机视角
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || 
+        e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        
+        const movement = getMovementDirection(e.key);
+        if (movement.dx !== 0 || movement.dz !== 0) {
+            movePiece(movement.dx, 0, movement.dz);
+        }
+        return;
+    }
+    
     switch(e.key) {
-        // 屏幕方向控制
-        case 'ArrowLeft':
-            // 左箭头 - 屏幕上向左移动（X轴负方向）
-            movePiece(-1, 0, 0);
-            break;
-        case 'ArrowRight':
-            // 右箭头 - 屏幕上向右移动（X轴正方向）
-            movePiece(1, 0, 0);
-            break;
-        case 'ArrowUp':
-            // 上箭头 - 屏幕上向前移动（Z轴负方向，远离玩家）
-            movePiece(0, 0, -1);
-            break;
-        case 'ArrowDown':
-            // 下箭头 - 屏幕上向后移动（Z轴正方向，靠近玩家）
-            movePiece(0, 0, 1);
-            break;
             
         // 旋转控制 - 三个轴的旋转
         case 'q':

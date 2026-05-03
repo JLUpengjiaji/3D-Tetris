@@ -113,7 +113,7 @@ button:active {
 
 .axis-hint p {
     font-size: 0.95rem;
-    margin: 0;
+    margin: 0.3rem 0;
 }
 
 .axis-hint .red {
@@ -129,6 +129,19 @@ button:active {
 .axis-hint .blue {
     color: #0088ff;
     font-weight: bold;
+}
+
+.highlight {
+    color: #f39c12 !important;
+    font-weight: bold;
+    font-size: 1.15rem !important;
+}
+
+.note {
+    font-size: 0.9rem !important;
+    color: #888888 !important;
+    font-style: italic;
+    margin-top: 0.5rem !important;
 }
 
 /* 游戏界面样式 */
